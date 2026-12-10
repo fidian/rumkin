@@ -28,7 +28,7 @@
         "@literals/rollup-plugin-html-css-minifier": "^4.0.2",
         "@rollup/plugin-yaml": "^5.0.0",
         "@types/node": "^26.6.5",
-        "astro": "^7.4.0",
+        "astro": "^7.4.7",
         "blueimp-md5": "^2.19.0",
         "buffer": "^6.0.3",
         "fudgel": "^4.1.0",
@@ -45,5 +45,9 @@
         "@vitest/browser-playwright": "^5.0.5",
         "playwright": "^1.64.1",
         "vitest": "^5.0.5"
+    },
+    "overrides": {
+        "glob": "^14.0.6",
+        "html-minifier-next": "^9.1.4"
     }
 }
