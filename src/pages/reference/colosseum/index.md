@@ -32,9 +32,15 @@ This foundation was six meters higher than the surrounding area, so the ground l
 
 Some Roman buildings of the time had foundations that matched the edges of the building, but not the Colosseum.
 
-It is difficult to get sources to agree on the foundation's size. One diagram puts it at 187.2 m by 157.3 m with the transverse section measured at 50 m wide and 13 m high, which would match the walls. Another one says the foundation was an ellipse that measured 196 m by 164 m, forming a strip 60 m wide. However this works out, all diagrams seem to agree that the foundation extended beyond the visible walls of the structure, which is 188 m by 155 m. Based on the descriptions in texts and related images, it seems that the brick retaining wall extends another 3 m around the whole structure. This means the foundation extends a total of 7 meters beyond the visible walls of the Colosseum: 4 meters of foundation and 3 meters of additional brick wall, both embedded in the raised ground level. Because of this, I am inclined to go with 196 m by 164 m for the foundation size, not including the 3 meters of brick wall.
+It is difficult to get sources to agree on the foundation's size. One diagram puts it at 187.2 m by 157.3 m with the transverse section measured at 50 m wide and 13 m high, which would match the walls. Another one says the foundation was an ellipse that measured 196 m by 164 m, forming a strip 60 m wide. However this works out, all diagrams seem to agree that the foundation extended beyond the visible walls of the structure, which is 188 m by 155 m. Based on the descriptions in texts and related images, it seems that the brick retaining wall extends another 3 m around the whole structure. This means the foundation extends a total of 7 meters beyond the visible walls of the Colosseum: 4 meters of foundation and 3 meters of additional brick wall. Both the foundation and the wall are embedded within the raised ground level. Because of this, I am inclined to go with 196 m by 164 m for the foundation size, not including the 3 meters of brick wall.
 
-Also, all of the cement foundation is held with 3 meters of bricks for the inner passageways that now lead to the hypogeum.
+Also, all of the cement foundation is held with 3 meters of bricks for the inner passageways that now lead to the hypogeum. This shows the outer extends of the brick walls that hold in the foundation, which is 202 m x 170 m.
+
+<div class="Ta(c)">
+<a href="ellipse-foundation-brick-edge.png"><img class="M(0.5em) Maw(40vw)" src="ellipse-foundation-brick-edge.png" alt="Foundation Brick Edge" /></a>
+</div>
+
+This next diagram shows the extend of the foundation, not including the 3 meters of brick wall on the outside.
 
 <div class="Ta(c)">
 <a href="ellipse-foundation-extents.png"><img class="M(0.5em) Maw(40vw)" src="ellipse-foundation-extents.png" alt="Foundation Extents" /></a>
