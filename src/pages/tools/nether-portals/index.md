@@ -17,6 +17,8 @@ It follows **Java Edition**. Bedrock Edition searches differently; see the end o
 
 Look at the obsidian under the portal's opening, press F3, and read the "Targeted Block" line on the right. Enter the block under one end of the opening and the block under the other end. These are the blocks directly under the purple, not the corners of the frame. For an ordinary portal that is both of them; for a wider one, it is the two at the ends. Change the height if the opening is taller than 3 blocks. You can paste a whole `Targeted Block: 100, 64, -200` line into any of the X, Y, or Z boxes.
 
+Under each portal, "Move or leave out" opens two more controls. The compass moves the whole portal one block north, south, east, or west, and the + and − buttons move it up or down, so you can nudge a portal and watch the links change. North is towards negative Z and east towards positive X, the same as the "Facing" line in F3. Untick "Include in the search" to see how everything links without that portal, as if you had broken it, without having to delete what you typed. "Copy this portal" puts a copy right below it, left out to start with, so you can move the copy, untick the original, tick the copy, and compare the two spots.
+
 Your portals are saved in your browser, so they will still be here next time. Nothing is sent anywhere. If you just want to see what the tool does, load the example: it has a pair that works, a portal whose destination depends on where you stand, two one-way links, and a portal that goes to the wrong place because of a height difference.
 
 <nether-portal-linker></nether-portal-linker>

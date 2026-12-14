@@ -5,12 +5,14 @@ import {
     formatStep,
     idealPartner,
     linkReport,
+    moveEnds,
     placementAt,
     placementGrid,
     readPortal,
     routeDiagram,
     listValues,
     coordinatesIn,
+    copyName,
     search,
     standingArea,
     steps,
@@ -18,6 +20,7 @@ import {
     teleportScale,
     type Dimension,
     type Portal,
+    type PortalSpec,
 } from '@/assets/tools/nether-portals.ts';
 
 let nextId = 0;
@@ -541,5 +544,106 @@ describe('the advice on the page', () => {
 
         expect(missed.inRange).toBe('none');
         expect(missed.outsideBy).toBe(1);
+    });
+});
+
+describe('moveEnds', () => {
+    const spec = (
+        dimension: Dimension,
+        first: [number, number, number],
+        last: [number, number, number],
+        height = 3,
+    ): PortalSpec => ({
+        id: 'moving',
+        name: 'Moving',
+        dimension,
+        first: { x: first[0], y: first[1], z: first[2] },
+        last: { x: last[0], y: last[1], z: last[2] },
+        height,
+    });
+    const home = spec('overworld', [200, 70, -150], [201, 70, -150]);
+
+    it('moves both ends one block, with north at negative Z', () => {
+        expect(moveEnds(home, 'north')).toEqual({
+            first: { x: 200, y: 70, z: -151 },
+            last: { x: 201, y: 70, z: -151 },
+        });
+        expect(moveEnds(home, 'south')?.first.z).toBe(-149);
+        expect(moveEnds(home, 'east')).toEqual({
+            first: { x: 201, y: 70, z: -150 },
+            last: { x: 202, y: 70, z: -150 },
+        });
+        expect(moveEnds(home, 'west')?.last.x).toBe(200);
+        expect(moveEnds(home, 'up')?.first.y).toBe(71);
+        expect(moveEnds(home, 'down')?.last.y).toBe(69);
+    });
+
+    it('needs every coordinate, as a whole number', () => {
+        expect(
+            moveEnds({ ...home, last: { ...home.last, z: NaN } }, 'east'),
+        ).toBeNull();
+        expect(
+            moveEnds({ ...home, first: { ...home.first, x: 200.5 } }, 'up'),
+        ).toBeNull();
+    });
+
+    it('keeps the frame inside the build height', () => {
+        // Overworld: obsidian from -64, and the top of a 3-tall frame at 319
+        // puts the obsidian at 315 at most.
+        expect(
+            moveEnds(spec('overworld', [0, -64, 0], [1, -64, 0]), 'down'),
+        ).toBeNull();
+        expect(
+            moveEnds(spec('overworld', [0, -63, 0], [1, -63, 0]), 'down')?.first
+                .y,
+        ).toBe(-64);
+        expect(
+            moveEnds(spec('overworld', [0, 315, 0], [1, 315, 0]), 'up'),
+        ).toBeNull();
+        expect(
+            moveEnds(spec('overworld', [0, 314, 0], [1, 314, 0]), 'up')?.first
+                .y,
+        ).toBe(315);
+
+        // The Nether stops at 255, so a 5-tall opening leaves 249.
+        expect(
+            moveEnds(spec('nether', [0, 249, 0], [1, 249, 0], 5), 'up'),
+        ).toBeNull();
+        expect(
+            moveEnds(spec('nether', [0, 248, 0], [1, 248, 0], 5), 'up')?.first
+                .y,
+        ).toBe(249);
+
+        // Sideways moves are not limited by height.
+        expect(
+            moveEnds(spec('overworld', [0, -64, 0], [1, -64, 0]), 'north'),
+        ).not.toBeNull();
+    });
+
+    it('assumes the smallest opening while the height is unreadable', () => {
+        expect(
+            moveEnds(spec('overworld', [0, 314, 0], [1, 314, 0], NaN), 'up'),
+        ).not.toBeNull();
+        expect(
+            moveEnds(spec('overworld', [0, 315, 0], [1, 315, 0], 40), 'up'),
+        ).toBeNull();
+    });
+});
+
+describe('copyName', () => {
+    it('numbers copies from the original name', () => {
+        expect(copyName('Farm', ['Farm'])).toBe('Farm (copy)');
+        expect(copyName('Farm', ['Farm', 'Farm (copy)'])).toBe('Farm (copy 2)');
+        expect(copyName('Farm (copy)', ['Farm', 'Farm (copy)'])).toBe(
+            'Farm (copy 2)',
+        );
+        expect(
+            copyName('Farm (copy 2)', ['Farm', 'Farm (copy)', 'Farm (copy 2)']),
+        ).toBe('Farm (copy 3)');
+    });
+
+    it('fills the first free number and names a blank one', () => {
+        expect(copyName('Farm', ['Farm', 'Farm (copy 2)'])).toBe('Farm (copy)');
+        expect(copyName('  ', [])).toBe('Unnamed (copy)');
     });
 });

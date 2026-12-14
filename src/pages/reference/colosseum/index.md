@@ -32,9 +32,19 @@ This foundation was six meters higher than the surrounding area, so the ground l
 
 Some Roman buildings of the time had foundations that matched the edges of the building, but not the Colosseum.
 
-It is difficult to get sources to agree on the foundation's size. One diagram puts it at 187.2 m by 157.3 m with the transverse section measured at 50 m wide and 13 m high.
+It is difficult to get sources to agree on the foundation's size. One diagram puts it at 187.2 m by 157.3 m with the transverse section measured at 50 m wide and 13 m high, which would match the walls. Another one says the foundation was an ellipse that measured 196 m by 164 m, forming a strip 60 m wide. However this works out, all diagrams seem to agree that the foundation extended beyond the visible walls of the structure, which is 188 m by 155 m. Based on the descriptions in texts and related images, it seems that the brick retaining wall extends another 3 m around the whole structure. This means the foundation extends a total of 7 meters beyond the visible walls of the Colosseum: 4 meters of foundation and 3 meters of additional brick wall, both embedded in the raised ground level. Because of this, I am inclined to go with 196 m by 164 m for the foundation size, not including the 3 meters of brick wall.
 
-The foundation was an ellipse that measured 196 m by 164 m, forming a strip 60 m wide. Based on the descriptions in texts and related images, it seems that the brick retaining wall extends another 3 m around the whole structure. This means the foundation extends a total of 7 meters beyond the visible walls of the Colosseum: 4 meters of foundation and 3 meters of additional brick wall, both embedded in the raised ground level.
+This is my estimate for how far out the foundation goes.
+
+<div class="Ta(c)">
+<a href="ellipse-foundation-extents.png"><img class="M(0.5em) Maw(40vw)" src="ellipse-foundation-extents.png" alt="Foundation Extents" />
+</div>
+
+Beyond that are three meters of bricks. This image shows where the outermost layer of bricks are.
+
+<div class="Ta(c)">
+<a href="ellipse-brick-edge.png"><img class="M(0.5em) Maw(40vw)" src="ellipse-brick-edge.png" alt="Brick Edge" />
+</div>
 
 **Minecraft:**
 
@@ -57,12 +67,22 @@ The best materials for the hypogeum are double polished tuff slabs (to better re
 
 Due to the 1 m block scale of Minecraft, it is not really possible to get the right number of rooms in the hypogeum. Also, most of what is down here is a best guess, as online sources don't have a lot of information. This design will use two floors. The upper floor will have 3.5 m of clearance (due to a half slab of wood to "hold up" the arena floor) and a solid block floor. The lower floor will use 3 m of clearance, followed by a floor that is 1 m of polished tuff walls to represent the brick-faced concrete.
 
+This image shows where the inner walls start.
+
+<div class="Ta(c)">
+<a href="ellipse-inner.png"><img class="M(0.5em) Maw(40vw)" src="ellipse-inner.png" alt="Inner Ellipse Plan" />
+</div>
+
 
 ## Notes for later sections
 
 Travertine was used to build the piers and perimeter arcades.
 
-The structure itself is an ellipse measuring 188 m by 155 m.
+The structure itself is an ellipse measuring 188 m by 155 m, with the inner arena being 87 m by 55 m. I plan on rounding this one down to 86 m by 54 m to keep the center aligned with the corner or Minecraft blocks. This image shows where the walls begin.
+
+<div class="Ta(c)">
+<a href="ellipse-outer.png"><img class="M(0.5em) Maw(40vw)" src="ellipse-outer.png" alt="Outer Ellipse Plan" />
+</div>
 
 
 ## Unknowns

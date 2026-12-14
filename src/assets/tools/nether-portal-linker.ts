@@ -7,11 +7,12 @@
  * partner. The rules and the arithmetic are in nether-portals.ts; this is
  * only the view over them, plus the list of portals kept in localStorage.
  */
-import { component, css, html } from 'fudgel';
+import { component, css, html, type ControllerMetadata } from 'fudgel';
 import {
     DIMENSIONS,
     areaShare,
     coordinatesIn,
+    copyName,
     describeScale,
     entry,
     formatBlock,
@@ -20,11 +21,13 @@ import {
     formatStep,
     idealPartner,
     listValues,
+    moveEnds,
     portalLabel,
     readPortal,
     routeDiagram,
     sureWinner,
     summarize,
+    type Direction,
     type Dimension,
     type LinkReport,
     type Placement,
@@ -65,9 +68,16 @@ interface Row {
     ly: string;
     lz: string;
     height: string;
+    /**
+     * Left out of every search, as if it were not built. Rows saved before
+     * this existed have no value here, and count, like a new row.
+     */
+    ignored?: boolean;
 }
 
-type Field = Exclude<keyof Row, 'id' | 'dimension'>;
+type Field = Exclude<keyof Row, 'id' | 'dimension' | 'ignored'>;
+
+const MOVES: Direction[] = ['north', 'south', 'east', 'west', 'up', 'down'];
 
 const EXAMPLE: [string, Dimension, number[], number[]][] = [
     ['Home', 'overworld', [200, 70, -150], [201, 70, -150]],
@@ -158,7 +168,11 @@ interface Group {
     dimension: Dimension;
     label: string;
     addLabel: string;
-    rows: (Row & { problems: string[] })[];
+    rows: (Row & {
+        problems: string[];
+        /** Which of the six one-block moves can be made right now. */
+        moves: Record<Direction, boolean>;
+    })[];
 }
 
 interface OverviewLine {
@@ -219,6 +233,119 @@ component(
 
             .portal-row.chosen {
                 box-shadow: 0 0 0 2px #347dbe;
+            }
+
+            .portal-row.ignored {
+                border-color: #999;
+                border-style: dashed;
+            }
+
+            /* A gap before the ring, or it hides the dashes. */
+            .portal-row.ignored.chosen {
+                box-shadow:
+                    0 0 0 2px white,
+                    0 0 0 4px #999;
+            }
+
+            .left-out {
+                background-color: #eee;
+                border-radius: 3px;
+                color: #555;
+                font-size: 0.85em;
+                padding: 0.1em 0.4em;
+                white-space: nowrap;
+            }
+
+            .adjust summary {
+                color: #347dbe;
+                cursor: pointer;
+                font-size: 0.9em;
+                margin-top: 0.3em;
+                width: fit-content;
+            }
+
+            .adjust-body {
+                align-items: center;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.6em 2em;
+                margin: 0.4em 0 0.2em;
+            }
+
+            .include,
+            .copy {
+                max-width: 22em;
+            }
+
+            .include label {
+                white-space: normal;
+            }
+
+            .mover {
+                align-items: center;
+                display: flex;
+                gap: 1em;
+            }
+
+            /* A compass rose of buttons: north at the top, as on a map. */
+            .compass {
+                display: grid;
+                gap: 3px;
+                grid-template-columns: repeat(3, 2.9em);
+                grid-template-rows: repeat(3, 2.9em);
+            }
+
+            .compass .north {
+                grid-area: 1 / 2;
+            }
+
+            .compass .west {
+                grid-area: 2 / 1;
+            }
+
+            .compass .east {
+                grid-area: 2 / 3;
+            }
+
+            .compass .south {
+                grid-area: 3 / 2;
+            }
+
+            .compass .rose {
+                border: 2px solid #347dbe;
+                border-radius: 50%;
+                grid-area: 2 / 2;
+                height: 0.8em;
+                place-self: center;
+                width: 0.8em;
+            }
+
+            .height {
+                display: grid;
+                gap: 3px;
+                grid-template-rows: 2.9em auto 2.9em;
+                text-align: center;
+                width: 2.9em;
+            }
+
+            .compass button,
+            .height button {
+                align-items: center;
+                display: flex;
+                flex-direction: column;
+                font: inherit;
+                justify-content: center;
+                line-height: 1.1;
+                padding: 0;
+            }
+
+            .compass button small,
+            .height button small {
+                font-size: 0.7em;
+            }
+
+            .height .axis {
+                font-size: 0.8em;
             }
 
             .fields {
@@ -308,6 +435,10 @@ component(
                 color: #a00;
             }
 
+            .status.ignored {
+                color: #777;
+            }
+
             .verdict {
                 font-weight: bold;
             }
@@ -352,7 +483,11 @@ component(
                 <p class="hint" *if="!group.rows.length">None yet.</p>
                 <div
                     class="portal-row"
-                    #class="{ chosen: row.id === selectedId }"
+                    data-id="{{row.id}}"
+                    #class="{
+                        chosen: row.id === selectedId,
+                        ignored: row.ignored,
+                    }"
                     *for="row of group.rows track row.id"
                 >
                     <div class="fields">
@@ -456,10 +591,119 @@ component(
                                 Remove
                             </button>
                         </span>
+                        <span class="left-out" *if="row.ignored">
+                            Left out
+                        </span>
                     </div>
                     <p class="problem" *for="problem of row.problems">
                         {{problem}}
                     </p>
+                    <details class="adjust">
+                        <summary>Move or leave out</summary>
+                        <div class="adjust-body">
+                            <div class="include">
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        .checked="!row.ignored"
+                                        @change="setIncluded(row.id, $event)"
+                                    />
+                                    Include in the search
+                                </label>
+                                <p class="hint">
+                                    Untick it to see how the other portals link
+                                    without this one, as if it were broken.
+                                </p>
+                            </div>
+                            <div class="mover">
+                                <div
+                                    class="compass"
+                                    role="group"
+                                    aria-label="Move one block"
+                                >
+                                    <button
+                                        type="button"
+                                        class="north"
+                                        title="North: Z goes down by 1"
+                                        aria-label="Move north, Z minus 1"
+                                        .disabled="!row.moves.north"
+                                        @click="move(row.id, 'north')"
+                                    >
+                                        N<small>&minus;Z</small>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="west"
+                                        title="West: X goes down by 1"
+                                        aria-label="Move west, X minus 1"
+                                        .disabled="!row.moves.west"
+                                        @click="move(row.id, 'west')"
+                                    >
+                                        W<small>&minus;X</small>
+                                    </button>
+                                    <span class="rose"></span>
+                                    <button
+                                        type="button"
+                                        class="east"
+                                        title="East: X goes up by 1"
+                                        aria-label="Move east, X plus 1"
+                                        .disabled="!row.moves.east"
+                                        @click="move(row.id, 'east')"
+                                    >
+                                        E<small>+X</small>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="south"
+                                        title="South: Z goes up by 1"
+                                        aria-label="Move south, Z plus 1"
+                                        .disabled="!row.moves.south"
+                                        @click="move(row.id, 'south')"
+                                    >
+                                        S<small>+Z</small>
+                                    </button>
+                                </div>
+                                <div
+                                    class="height"
+                                    role="group"
+                                    aria-label="Move up or down"
+                                >
+                                    <button
+                                        type="button"
+                                        title="Up: Y goes up by 1"
+                                        aria-label="Move up, Y plus 1"
+                                        .disabled="!row.moves.up"
+                                        @click="move(row.id, 'up')"
+                                    >
+                                        +<small>up</small>
+                                    </button>
+                                    <span class="axis">Y</span>
+                                    <button
+                                        type="button"
+                                        title="Down: Y goes down by 1"
+                                        aria-label="Move down, Y minus 1"
+                                        .disabled="!row.moves.down"
+                                        @click="move(row.id, 'down')"
+                                    >
+                                        &minus;<small>down</small>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="hint" *if="!row.moves.north">
+                                Fill in both ends to move it.
+                            </p>
+                            <div class="copy">
+                                <button type="button" @click="copy(row.id)">
+                                    Copy this portal
+                                </button>
+                                <p class="hint">
+                                    The copy goes right below, left out to start
+                                    with, so you can move it and try it without
+                                    losing this one.
+                                </p>
+                            </div>
+                        </div>
+                    </details>
                 </div>
                 <p>
                     <button type="button" @click="add(group.dimension)">
@@ -513,6 +757,16 @@ component(
                         </tbody>
                     </table>
                 </div>
+            </div>
+
+            <div *if="leftOut">
+                <h2>{{leftOut}}</h2>
+                <p>
+                    {{leftOut}} is left out, so every search acts as if it were
+                    not there: nothing links to it, and nothing here works out
+                    where it leads. Open "Move or leave out" on it and tick
+                    "Include in the search" to bring it back.
+                </p>
             </div>
 
             <div *if="detail">
@@ -644,8 +898,15 @@ component(
         selectedId = '';
         selectedPortal: Portal | null = null;
         detail: Detail | null = null;
+        /** The label of the chosen portal while it is left out. */
+        leftOut = '';
 
         private counter = 0;
+        private host: HTMLElement;
+
+        constructor(metadata: ControllerMetadata) {
+            this.host = metadata.host;
+        }
 
         onInit() {
             this.load();
@@ -712,6 +973,7 @@ component(
                 ly: '',
                 lz: '',
                 height: '3',
+                ignored: false,
             };
         }
 
@@ -799,6 +1061,88 @@ component(
             this.refresh();
         }
 
+        setIncluded(id: string, event: Event) {
+            const ignored = !(event.target as HTMLInputElement).checked;
+
+            this.rows = this.rows.map((r) =>
+                r.id === id ? { ...r, ignored } : r,
+            );
+            this.refresh();
+        }
+
+        /**
+         * A copy right below the original, for trying it somewhere else.
+         * It starts left out: two portals cannot share the same blocks, and
+         * an included copy would tie with its original in every search.
+         */
+        copy(id: string) {
+            const index = this.rows.findIndex((r) => r.id === id);
+
+            if (index < 0) {
+                return;
+            }
+
+            const original = this.rows[index];
+            const copy: Row = {
+                ...original,
+                id: this.nextId(),
+                name: copyName(
+                    original.name,
+                    this.rows
+                        .filter((r) => r.dimension === original.dimension)
+                        .map((r) => r.name),
+                ),
+                ignored: true,
+            };
+
+            this.rows = [
+                ...this.rows.slice(0, index + 1),
+                copy,
+                ...this.rows.slice(index + 1),
+            ];
+            this.refresh();
+
+            // Moving it is the point, so open its controls. Fudgel draws the
+            // new row in a microtask, which a timeout waits out.
+            setTimeout(() => {
+                const added = this.host.querySelector<HTMLElement>(
+                    `.portal-row[data-id="${copy.id}"]`,
+                );
+                const details =
+                    added?.querySelector<HTMLDetailsElement>('details.adjust');
+
+                if (added && details) {
+                    details.open = true;
+                    added.scrollIntoView({ block: 'nearest' });
+                }
+            });
+        }
+
+        /** One block over; both ends move, so the shape stays the same. */
+        move(id: string, direction: Direction) {
+            const row = this.rows.find((r) => r.id === id);
+            const ends = row && moveEnds(toSpec(row), direction);
+
+            if (!ends) {
+                return;
+            }
+
+            this.rows = this.rows.map((r) =>
+                r === row
+                    ? {
+                          ...r,
+                          fx: String(ends.first.x),
+                          fy: String(ends.first.y),
+                          fz: String(ends.first.z),
+                          lx: String(ends.last.x),
+                          ly: String(ends.last.y),
+                          lz: String(ends.last.z),
+                      }
+                    : r,
+            );
+            this.refresh();
+        }
+
         usePlacement(detail: {
             replacingId: string | null;
             placement: Placement;
@@ -848,15 +1192,25 @@ component(
                             : 'Add a Nether portal',
                     rows: read
                         .filter((r) => r.row.dimension === dimension)
-                        .map((r) => ({ ...r.row, problems: r.problems })),
+                        .map((r) => ({
+                            ...r.row,
+                            problems: r.problems,
+                            moves: Object.fromEntries(
+                                MOVES.map((direction) => [
+                                    direction,
+                                    moveEnds(toSpec(r.row), direction) !== null,
+                                ]),
+                            ) as Record<Direction, boolean>,
+                        })),
                 }),
             );
 
             // Keep the same Portal objects while nothing about them changes,
             // so the placement map only redraws when it has to.
+            // A portal left out is not searched for, and does not search.
             const previous = new Map(this.portals.map((p) => [p.id, p]));
             this.portals = read
-                .filter((r) => r.portal)
+                .filter((r) => r.portal && !r.row.ignored)
                 .map((r) => {
                     const portal = r.portal as Portal;
                     const old = previous.get(portal.id);
@@ -866,13 +1220,40 @@ component(
                         : portal;
                 });
 
-            const summaries = summarize(this.portals);
-            this.overview = summaries.map((s) => this.overviewLine(s));
-            const chosen = summaries.find(
-                (s) => s.portal.id === this.selectedId,
+            const summaries = new Map(
+                summarize(this.portals).map((s) => [s.portal.id, s]),
             );
+
+            // Left-out portals stay in the overview, in the order entered,
+            // so the list still accounts for every portal.
+            this.overview = read.flatMap(({ row, portal }) => {
+                const summary = summaries.get(row.id);
+
+                if (summary) {
+                    return [this.overviewLine(summary)];
+                }
+
+                return portal
+                    ? [
+                          {
+                              id: portal.id,
+                              label: portalLabel(portal),
+                              goesTo: '-',
+                              back: '-',
+                              status: 'ignored',
+                              statusText: 'Left out',
+                          },
+                      ]
+                    : [];
+            });
+            const chosen = summaries.get(this.selectedId);
+            const chosenRead = read.find((r) => r.row.id === this.selectedId);
             this.selectedPortal = chosen ? chosen.portal : null;
             this.detail = chosen ? this.describe(chosen) : null;
+            this.leftOut =
+                !chosen && chosenRead?.portal && chosenRead.row.ignored
+                    ? portalLabel(chosenRead.portal)
+                    : '';
             this.save();
         }
 

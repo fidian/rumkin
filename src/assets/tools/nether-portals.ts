@@ -718,6 +718,66 @@ export function clampObsidianY(
     );
 }
 
+/** The six ways a portal can be nudged, one block at a time. */
+export type Direction = 'north' | 'south' | 'east' | 'west' | 'up' | 'down';
+
+/**
+ * One block in each direction. North is towards negative Z and east towards
+ * positive X; F3 shows the same under "Facing".
+ */
+export const DIRECTIONS: Record<Direction, Coordinates> = {
+    north: { x: 0, y: 0, z: -1 },
+    south: { x: 0, y: 0, z: 1 },
+    east: { x: 1, y: 0, z: 0 },
+    west: { x: -1, y: 0, z: 0 },
+    up: { x: 0, y: 1, z: 0 },
+    down: { x: 0, y: -1, z: 0 },
+};
+
+/**
+ * Both obsidian blocks one block over, or null when that cannot be worked
+ * out: a coordinate is missing or not whole, or the frame would leave the
+ * dimension's build height. The opening height only sets the ceiling; when
+ * it is not filled in yet, the smallest portal is assumed.
+ */
+export function moveEnds(
+    spec: PortalSpec,
+    direction: Direction,
+): { first: Coordinates; last: Coordinates } | null {
+    const ends = [spec.first, spec.last];
+
+    if (!ends.every((c) => isWhole(c.x) && isWhole(c.y) && isWhole(c.z))) {
+        return null;
+    }
+
+    const step = DIRECTIONS[direction];
+    const [first, last] = ends.map((c) => ({
+        x: c.x + step.x,
+        y: c.y + step.y,
+        z: c.z + step.z,
+    }));
+
+    if (step.y) {
+        const height =
+            isWhole(spec.height) &&
+            spec.height >= MIN_HEIGHT &&
+            spec.height <= MAX_HEIGHT
+                ? spec.height
+                : MIN_HEIGHT;
+        const low = Math.min(first.y, last.y);
+        const high = Math.max(first.y, last.y);
+
+        if (
+            (step.y < 0 && low < DIMENSIONS[spec.dimension].minY) ||
+            (step.y > 0 && high > highestObsidian(spec.dimension, height))
+        ) {
+            return null;
+        }
+    }
+
+    return { first, last };
+}
+
 /**
  * The partner that lines up with `portal`: its middle at the scaled middle
  * of this one, and its floor at the same height, so that both searches start
@@ -974,6 +1034,24 @@ export function describeScale(scale: number) {
 
 export function portalLabel(portal: Portal) {
     return `${portal.name} (${DIMENSIONS[portal.dimension].label})`;
+}
+
+/**
+ * A name for a copy of `name` that none of `taken` already uses: "Farm
+ * (copy)", then "Farm (copy 2)". A copy of a copy counts from the same
+ * original rather than piling up "(copy) (copy)".
+ */
+export function copyName(name: string, taken: string[]) {
+    const base = name.trim().replace(/ \(copy(?: \d+)?\)$/, '') || 'Unnamed';
+    const used = new Set(taken.map((t) => t.trim()));
+
+    for (let n = 1; ; n += 1) {
+        const candidate = `${base} (copy${n === 1 ? '' : ` ${n}`})`;
+
+        if (!used.has(candidate)) {
+            return candidate;
+        }
+    }
 }
 
 /* Drawing a portal from above, its length across the page. */
