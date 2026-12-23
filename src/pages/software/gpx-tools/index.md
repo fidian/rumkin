@@ -86,7 +86,7 @@ Available filters:
 * `-minterr ###` - Sets the minimum allowable terrain value for geocaches.  Example to keep terrains that are over a 2:  `-minterr 3.5`
 * `-maxterr ###` - Removes all caches with a terrain rating greater than the value specified.  Example to eliminate terrains over a 4: `-maxterr 4`
 * `-size ....` - Sets what sizes are allowed.  If you do not specify a size code here, geocaches of that size *will not* make it through the filter.  Example to keep only physical caches with a listed size (micro through large): `-size MSRL`
-    * `U` = Unknown
+    * `U` = Unknown or "Not chosen"
     * `M` = Micro
     * `S` = Small
     * `R` = Regular
@@ -96,8 +96,14 @@ Available filters:
 * `-type ....` - Keeps only geocaches of the listed cache types.  Example to keep only traditionals, multi-caches, and webcams: `-type TMW`
     * `X` = Benchmark
     * `C` = Cache In Trash Out Event
+    * `E` = Community Celebration Event
     * `G` = Earthcache
     * `E` = Event Cache
+    * `H` = Geocaching HQ
+    * `E` = Geocaching HQ Block Party
+    * `E` = Geocaching HQ Celebration
+    * `E` = Giga-Event Cache
+    * `E` = GPS Adventures Exhibit
     * `B` = Letterbox Hybrid
     * `L` = Locationless (Reverse) Cache
     * `E` = Mega-Event Cache
@@ -107,6 +113,7 @@ Available filters:
     * `U` = Unknown Cache
     * `V` = Virtual Cache
     * `W` = Webcam Cache
+    * `I` = Wherigo Cache
 
 
 `gpxrewrite`
@@ -130,8 +137,14 @@ The settings file controls every aspect of the rewrite.  In my examples, I have 
 * Prefixes for caches are typically single-letter codes assigned for each type of cache.  This is what's used for the `%C` format code.
     * `Benchmark_Prefix`
     * `CITO_Event_Prefix`
+    * `Community_Celebration_Prefix`
     * `Earthcache_Prefix`
     * `Event_Prefix`
+    * `Giga_Prefix`
+    * `GPS_Adventures_Prefix`
+    * `HQ_Prefix`
+    * `HQ_Block_Party_Prefix`
+    * `HQ_Celebration_Prefix`
     * `Letterbox_Hybrid_Prefix`
     * `Locationless_Prefix`
     * `Mega_Prefix`
@@ -141,6 +154,7 @@ The settings file controls every aspect of the rewrite.  In my examples, I have 
     * `Unknown_Prefix`
     * `Virtual_Prefix`
     * `Webcam_Prefix`
+    * `Wherigo_Prefix`
 * `Waypoint_Format` and `Desc_Format` control how the name and description tags are rewritten in the GPX file.  If one is not specified, no change will be made to that tag.  The name of the waypoint when you load it on your GPS is the `name` tag, and that is changed with `Waypoint_Format`.  Likewise, `Desc_Format` changes the `desc` tag, which is used for the waypoint description in your GPS.  The formats support the format codes detailed below.
 * `Waypoint_Max_Length` and `Desc_Max_Length` will set a maximum size for those two tags.  If not specified, the fields are not truncated.  Every character counts, including spaces.  That means "ab cd" is 5 characters.
 * `Waypoint_Allowed_Chars` and `Desc_Allowed_Chars` are used to filter out invalid characters.  If not specified, no characters will be excluded.  Letters, numbers and some symbols (space and period) are always allowed.
@@ -152,7 +166,7 @@ The settings file controls every aspect of the rewrite.  In my examples, I have 
     * Found_No
     * Found_Yes
 * The symbol used for found and not-found caches can be changed with `Found` and `Not_Found`.  If you want geocaches of a specific type to use different strings, you may use `TYPE_Found` and `TYPE_Not_Found`.  Likewise, you can break up your codes by type and size: `TYPE_SIZE_Found` and `TYPE_SIZE_Not_Found`.
-    * Types: `Benchmark`, `CITO_Event`, `Earthcache`, `Event`, `Letterbox`, `Locationless`, `Mega`, `Multi`, `Project_APE`, `Traditional`, `Unknown`, `Virtual`, `Webcam`.
+    * Types: `Benchmark`, `CITO_Event`, `Community_Celebration`, `Earthcache`, `Event`, `Giga`, `GPS_Adventures`, `HQ`, `HQ_Block_Party`, `HQ_Celebration`, `Letterbox`, `Locationless`, `Mega`, `Multi`, `Project_APE`, `Traditional`, `Unknown`, `Virtual`, `Webcam`, `Wherigo`.
     * Sizes: `Large`, `Micro`, `Other`, `Regular`, `Small`, `Unknown`, `Virtual`.
     * Rules are checked from most specific to least specific, so if you have a traditional micro cache that was not yet found, it will check for "Traditional_Micro_Not_Found", then "Traditional_Not_Found" and finally "Not_Found".  If none of those settings are in the settings file, the symbol will not change.
 
@@ -242,8 +256,14 @@ This is a sample settings file that shows the default settings for all of the op
     # This is the default code that is used when you use the %C format code.
     Benchmark_Prefix=X
     CITO_Event_Prefix=C
+    Community_Celebration_Prefix=E
     Earthcache_Prefix=G
     Event_Prefix=E
+    Giga_Prefix=E
+    GPS_Adventures_Prefix=E
+    HQ_Prefix=H
+    HQ_Block_Party_Prefix=E
+    HQ_Celebration_Prefix=E
     Letterbox_Hybrid_Prefix=B
     Locationless_Prefix=L
     Mega_Prefix=E
@@ -253,6 +273,7 @@ This is a sample settings file that shows the default settings for all of the op
     Unknown_Prefix=U
     Virtual_Prefix=V
     Webcam_Prefix=W
+    Wherigo_Prefix=I
 
     # My own personal waypoint name and description formats, lengths,
     # and allowed characters.  This is tweaked for my own personal preferences
@@ -301,6 +322,7 @@ Downloading
 You're going to download the tools?  Awesome!  Let me know what you like
 and what you do not like.  Below are the release download links, or you can clone the git repository on [GitHub](https://github.com/fidian/gpx_tools).
 
+* Version 1.4 - December 2026.  Knows the newer cache types, such as Wherigo and Giga-Event, and treats the size "Not chosen" as Unknown.  `gpxfilter` reports invalid difficulty and terrain ratings, and blank settings now replace the default in `gpxrewrite`. [Source Code](https://github.com/fidian/gpx_tools/archive/refs/tags/1.4.tar.gz), [Changes](https://github.com/fidian/gpx_tools/blob/1.4/doc/CHANGELOG)
 * Version 1.3 - December 2026.  Fixes crashes, lost data, and invalid XML in the output.  `%f` now shows if you found the cache, and the output file may be the same as the input file.  It also builds with current compilers. [Source Code](https://github.com/fidian/gpx_tools/archive/refs/tags/1.3.tar.gz), [Changes](https://github.com/fidian/gpx_tools/blob/1.3/doc/CHANGELOG)
 * Version 1.2 - December 2011.  Bugs were found thanks to helpful feedback. [Win32](gpx-tools-win32-1.2.zip), [Linux](gpx-tools-linux-static-1.2.tar.gz), [Source Code](gpx-tools-1.2.tar.gz)
 
