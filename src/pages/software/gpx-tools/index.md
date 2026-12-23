@@ -301,6 +301,7 @@ Downloading
 You're going to download the tools?  Awesome!  Let me know what you like
 and what you do not like.  Below are the release download links, or you can clone the git repository on [GitHub](https://github.com/fidian/gpx_tools).
 
+* Version 1.3 - December 2026.  Fixes crashes, lost data, and invalid XML in the output.  `%f` now shows if you found the cache, and the output file may be the same as the input file.  It also builds with current compilers. [Source Code](https://github.com/fidian/gpx_tools/archive/refs/tags/1.3.tar.gz), [Changes](https://github.com/fidian/gpx_tools/blob/1.3/doc/CHANGELOG)
 * Version 1.2 - December 2011.  Bugs were found thanks to helpful feedback. [Win32](gpx-tools-win32-1.2.zip), [Linux](gpx-tools-linux-static-1.2.tar.gz), [Source Code](gpx-tools-1.2.tar.gz)
 
 
