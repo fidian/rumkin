@@ -339,5 +339,3 @@ License
 -------
 
 The gpx_tools package is released under the GNU General Public License, as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later version.  See the GNU GPL [Licenses Page](http://www.gnu.org/licenses/) for more information.
-
-I have also relicensed this code under an [MIT License](../../license/).
